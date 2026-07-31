@@ -1,4 +1,4 @@
-from flask_wtf import FlaskForm
+﻿from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField
 from wtforms.validators import DataRequired, Email, Length
 
@@ -56,3 +56,9 @@ class LoginForm(FlaskForm):
     )
 
     submit = SubmitField('Login')
+
+
+class ActionForm(FlaskForm):
+    """Blank form used only to carry a CSRF token for
+    Approve / Blacklist / Reactivate POST buttons."""
+    submit = SubmitField('Confirm')

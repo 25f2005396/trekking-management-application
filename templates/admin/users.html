@@ -15,6 +15,7 @@
                 <th>Email</th>
                 <th>Contact</th>
                 <th>Status</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -24,10 +25,31 @@
                 <td>{{ user.name }}</td>
                 <td>{{ user.email }}</td>
                 <td>{{ user.contact }}</td>
-                <td>{{ user.status }}</td>
+                <td>
+                    {% if user.status == "active" %}
+                        <span class="badge bg-success">Active</span>
+                    {% elif user.status == "blacklisted" %}
+                        <span class="badge bg-danger">Blacklisted</span>
+                    {% else %}
+                        {{ user.status }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.status != "blacklisted" %}
+                        <form method="POST" action="{{ url_for('blacklist_user', user_id=user.id) }}" class="d-inline">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-danger">Blacklist</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('reactivate_user', user_id=user.id) }}" class="d-inline">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-success">Reactivate</button>
+                        </form>
+                    {% endif %}
+                </td>
             </tr>
             {% else %}
-            <tr><td colspan="5" class="text-center">No users found.</td></tr>
+            <tr><td colspan="6" class="text-center">No users found.</td></tr>
             {% endfor %}
         </tbody>
     </table>

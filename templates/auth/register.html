@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Register{% endblock %}
 
@@ -32,6 +32,15 @@
         <div class="mb-3">
             {{ form.password.label(class="form-label") }}
             {{ form.password(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Register as</label>
+            <select name="role" class="form-select">
+                <option value="user" selected>User (Trekker)</option>
+                <option value="staff">Trek Staff</option>
+            </select>
+            <div class="form-text">Staff accounts require admin approval before you can log in.</div>
         </div>
 
         {{ form.submit(class="btn btn-primary w-100") }}

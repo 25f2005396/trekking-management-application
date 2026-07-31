@@ -1,1 +1,1 @@
-from .auth_forms import RegistrationForm, LoginForm
+﻿from .auth_forms import RegistrationForm, LoginForm, ActionForm
