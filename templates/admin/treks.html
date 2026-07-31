@@ -1,0 +1,37 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Manage Treks{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Treks</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary mb-3">Back to Dashboard</a>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Slots</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trek in treks %}
+            <tr>
+                <td>{{ trek.id }}</td>
+                <td>{{ trek.name }}</td>
+                <td>{{ trek.location }}</td>
+                <td>{{ trek.difficulty }}</td>
+                <td>{{ trek.available_slots }} / {{ trek.total_slots }}</td>
+                <td>{{ trek.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center">No treks found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

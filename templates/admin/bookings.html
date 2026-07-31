@@ -1,0 +1,35 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Manage Bookings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Bookings</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary mb-3">Back to Dashboard</a>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Trek</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking, user, trek in bookings %}
+            <tr>
+                <td>{{ booking.id }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ trek.name }}</td>
+                <td>{{ booking.booking_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ booking.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center">No bookings found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

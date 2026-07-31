@@ -1,0 +1,35 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Manage Staff{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Staff</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary mb-3">Back to Dashboard</a>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Contact</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for member in staff %}
+            <tr>
+                <td>{{ member.id }}</td>
+                <td>{{ member.name }}</td>
+                <td>{{ member.email }}</td>
+                <td>{{ member.contact }}</td>
+                <td>{{ member.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center">No staff found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
