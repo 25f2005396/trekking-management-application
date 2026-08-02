@@ -6,7 +6,7 @@ from extensions import db, login_manager
 from models import User, Trek, Booking
 from routes import auth_bp
 from decorators import admin_required, staff_required
-from forms import ActionForm
+from forms import ActionForm, TrekForm
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -79,7 +79,91 @@ def admin_staff():
 @admin_required
 def admin_treks():
     treks = Trek.query.all()
-    return render_template("admin/treks.html", treks=treks)
+    form = ActionForm()
+    return render_template("admin/treks.html", treks=treks, form=form)
+
+
+@app.route("/admin/treks/add", methods=["GET", "POST"])
+@login_required
+@admin_required
+def add_trek():
+    form = TrekForm()
+
+    if form.validate_on_submit():
+        trek = Trek(
+            name=form.name.data,
+            location=form.location.data,
+            difficulty=form.difficulty.data,
+            duration=form.duration.data,
+            total_slots=form.total_slots.data,
+            available_slots=form.total_slots.data,
+            description=form.description.data,
+            start_date=form.start_date.data,
+            end_date=form.end_date.data,
+            status="Pending"
+        )
+        db.session.add(trek)
+        db.session.commit()
+        flash(f"Trek '{trek.name}' created successfully.", "success")
+        return redirect(url_for("admin_treks"))
+
+    return render_template("admin/trek_form.html", form=form, title="Add Trek")
+
+
+@app.route("/admin/treks/<int:trek_id>/edit", methods=["GET", "POST"])
+@login_required
+@admin_required
+def edit_trek(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    form = TrekForm(obj=trek)
+
+    if form.validate_on_submit():
+        booked_count = trek.total_slots - trek.available_slots
+
+        trek.name = form.name.data
+        trek.location = form.location.data
+        trek.difficulty = form.difficulty.data
+        trek.duration = form.duration.data
+        trek.total_slots = form.total_slots.data
+        trek.available_slots = max(form.total_slots.data - booked_count, 0)
+        trek.description = form.description.data
+        trek.start_date = form.start_date.data
+        trek.end_date = form.end_date.data
+
+        db.session.commit()
+        flash(f"Trek '{trek.name}' updated successfully.", "success")
+        return redirect(url_for("admin_treks"))
+
+    return render_template("admin/trek_form.html", form=form, title="Edit Trek", trek=trek)
+
+
+@app.route("/admin/treks/<int:trek_id>/delete", methods=["POST"])
+@login_required
+@admin_required
+def delete_trek(trek_id):
+    form = ActionForm()
+    if form.validate_on_submit():
+        trek = Trek.query.get_or_404(trek_id)
+        db.session.delete(trek)
+        db.session.commit()
+        flash(f"Trek '{trek.name}' deleted.", "warning")
+    return redirect(url_for("admin_treks"))
+
+
+@app.route("/admin/treks/<int:trek_id>/status/<string:new_status>", methods=["POST"])
+@login_required
+@admin_required
+def update_trek_status(trek_id, new_status):
+    form = ActionForm()
+    valid_statuses = ["Pending", "Approved", "Open", "Closed", "Completed"]
+
+    if form.validate_on_submit() and new_status in valid_statuses:
+        trek = Trek.query.get_or_404(trek_id)
+        trek.status = new_status
+        db.session.commit()
+        flash(f"Trek '{trek.name}' status changed to {new_status}.", "info")
+
+    return redirect(url_for("admin_treks"))
 
 
 @app.route("/admin/bookings")
