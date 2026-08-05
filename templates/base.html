@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -32,6 +32,14 @@
                 </li>
 
                 {% if current_user.is_authenticated %}
+                    {% if current_user.role == "user" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('browse_treks') }}">Browse Treks</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('my_bookings') }}">My Bookings</a>
+                        </li>
+                    {% endif %}
                     <li class="nav-item">
                         <span class="nav-link">Welcome, {{ current_user.name }}</span>
                     </li>

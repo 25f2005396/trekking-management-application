@@ -77,7 +77,95 @@ def browse_treks():
 @login_required
 def trek_detail(trek_id):
     trek = Trek.query.get_or_404(trek_id)
-    return render_template("user/trek_detail.html", trek=trek)
+    form = ActionForm()
+
+    already_booked = Booking.query.filter_by(
+        user_id=current_user.id, trek_id=trek.id, status="Booked"
+    ).first() is not None
+
+    return render_template("user/trek_detail.html", trek=trek, form=form, already_booked=already_booked)
+
+
+@app.route("/treks/<int:trek_id>/book", methods=["POST"])
+@login_required
+def book_trek(trek_id):
+    form = ActionForm()
+    trek = Trek.query.get_or_404(trek_id)
+
+    if not form.validate_on_submit():
+        return redirect(url_for("trek_detail", trek_id=trek.id))
+
+    if current_user.role != "user":
+        flash("Only trekkers can book treks.", "danger")
+        return redirect(url_for("trek_detail", trek_id=trek.id))
+
+    if trek.status != "Open":
+        flash("This trek is not currently open for booking.", "danger")
+        return redirect(url_for("trek_detail", trek_id=trek.id))
+
+    if trek.available_slots <= 0:
+        flash("Sorry, this trek is fully booked.", "danger")
+        return redirect(url_for("trek_detail", trek_id=trek.id))
+
+    existing = Booking.query.filter_by(
+        user_id=current_user.id, trek_id=trek.id, status="Booked"
+    ).first()
+    if existing:
+        flash("You have already booked this trek.", "warning")
+        return redirect(url_for("trek_detail", trek_id=trek.id))
+
+    booking = Booking(
+        user_id=current_user.id,
+        trek_id=trek.id,
+        status="Booked"
+    )
+    trek.available_slots -= 1
+
+    db.session.add(booking)
+    db.session.commit()
+
+    flash(f"Trek '{trek.name}' booked successfully!", "success")
+    return redirect(url_for("my_bookings"))
+
+
+@app.route("/bookings")
+@login_required
+def my_bookings():
+    bookings = (
+        db.session.query(Booking, Trek)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .filter(Booking.user_id == current_user.id)
+        .order_by(Booking.booking_date.desc())
+        .all()
+    )
+    form = ActionForm()
+    return render_template("user/bookings.html", bookings=bookings, form=form)
+
+
+@app.route("/bookings/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+def cancel_booking(booking_id):
+    form = ActionForm()
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.user_id != current_user.id:
+        abort(403)
+
+    if not form.validate_on_submit():
+        return redirect(url_for("my_bookings"))
+
+    if booking.status != "Booked":
+        flash("This booking cannot be cancelled.", "warning")
+        return redirect(url_for("my_bookings"))
+
+    trek = Trek.query.get(booking.trek_id)
+    booking.status = "Cancelled"
+    if trek and trek.available_slots < trek.total_slots:
+        trek.available_slots += 1
+
+    db.session.commit()
+    flash("Booking cancelled.", "info")
+    return redirect(url_for("my_bookings"))
 
 
 @app.route("/profile", methods=["GET", "POST"])

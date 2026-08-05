@@ -17,8 +17,14 @@
         <tr><th>Description</th><td>{{ trek.description or "No description provided." }}</td></tr>
     </table>
 
-    {% if trek.status == "Open" and trek.available_slots > 0 %}
-        <button class="btn btn-primary" disabled>Book Trek (coming soon)</button>
+    {% if already_booked %}
+        <span class="badge bg-success">You have booked this trek</span>
+        <a href="{{ url_for('my_bookings') }}" class="btn btn-sm btn-outline-primary ms-2">View My Bookings</a>
+    {% elif trek.status == "Open" and trek.available_slots > 0 %}
+        <form method="POST" action="{{ url_for('book_trek', trek_id=trek.id) }}">
+            {{ form.hidden_tag() }}
+            <button type="submit" class="btn btn-primary">Book Trek</button>
+        </form>
     {% elif trek.available_slots == 0 %}
         <span class="badge bg-danger">Fully Booked</span>
     {% else %}
