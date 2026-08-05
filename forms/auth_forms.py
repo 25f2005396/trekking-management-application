@@ -1,6 +1,6 @@
 ﻿from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField
-from wtforms.validators import DataRequired, Email, Length
+from wtforms.validators import DataRequired, Email, Length, Regexp
 
 
 class RegistrationForm(FlaskForm):
@@ -23,7 +23,8 @@ class RegistrationForm(FlaskForm):
     contact = StringField(
         'Contact Number',
         validators=[
-            Length(max=50)
+            DataRequired(),
+            Regexp(r'^\d{10}$', message="Invalid mobile number.")
         ]
     )
 
@@ -72,7 +73,10 @@ class EditProfileForm(FlaskForm):
 
     contact = StringField(
         'Contact Number',
-        validators=[Length(max=50)]
+        validators=[
+            DataRequired(),
+            Regexp(r'^\d{10}$', message="Invalid mobile number.")
+        ]
     )
 
     submit = SubmitField('Save Changes')

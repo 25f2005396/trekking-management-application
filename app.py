@@ -1,5 +1,5 @@
 ﻿from flask import Flask, render_template, redirect, url_for, flash, abort, request
-from flask_login import current_user, login_required
+from flask_login import current_user, login_required, logout_user
 
 from config import Config
 from extensions import db, login_manager
@@ -23,6 +23,23 @@ def load_user(user_id):
 
 with app.app_context():
     db.create_all()
+
+
+@app.before_request
+def enforce_account_status():
+    """
+    Blacklisting/pending-approval is normally checked only at login. If an
+    admin blacklists someone who is already logged in, that session would
+    otherwise stay valid until they log out on their own. This check runs
+    before every request and force-logs-out anyone whose account status
+    has changed to blacklisted since they logged in.
+    """
+    if current_user.is_authenticated:
+        if current_user.status == "blacklisted":
+            logout_user()
+            flash("Your account has been blacklisted. You have been logged out.", "danger")
+            return redirect(url_for("auth.login"))
+
 
 app.register_blueprint(auth_bp)
 
@@ -159,6 +176,11 @@ def cancel_booking(booking_id):
         return redirect(url_for("my_bookings"))
 
     trek = Trek.query.get(booking.trek_id)
+
+    if trek and trek.status == "Completed":
+        flash("This trek has already been completed and cannot be cancelled.", "danger")
+        return redirect(url_for("my_bookings"))
+
     booking.status = "Cancelled"
     if trek and trek.available_slots < trek.total_slots:
         trek.available_slots += 1
@@ -286,6 +308,16 @@ def delete_trek(trek_id):
     form = ActionForm()
     if form.validate_on_submit():
         trek = Trek.query.get_or_404(trek_id)
+
+        active_bookings = Booking.query.filter_by(trek_id=trek.id, status="Booked").count()
+        if active_bookings > 0:
+            flash(
+                f"Cannot delete '{trek.name}': it has {active_bookings} active booking(s). "
+                f"Cancel or complete them first.",
+                "danger"
+            )
+            return redirect(url_for("admin_treks"))
+
         db.session.delete(trek)
         db.session.commit()
         flash(f"Trek '{trek.name}' deleted.", "warning")
@@ -382,6 +414,10 @@ def approve_staff(user_id):
 def blacklist_staff(user_id):
     form = ActionForm()
     if form.validate_on_submit():
+        if user_id == current_user.id:
+            flash("You cannot blacklist your own account.", "danger")
+            return redirect(url_for("admin_staff"))
+
         staff_member = User.query.get_or_404(user_id)
         staff_member.status = "blacklisted"
         db.session.commit()
@@ -395,6 +431,10 @@ def blacklist_staff(user_id):
 def blacklist_user(user_id):
     form = ActionForm()
     if form.validate_on_submit():
+        if user_id == current_user.id:
+            flash("You cannot blacklist your own account.", "danger")
+            return redirect(url_for("admin_users"))
+
         user = User.query.get_or_404(user_id)
         user.status = "blacklisted"
         db.session.commit()
