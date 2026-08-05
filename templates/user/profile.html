@@ -1,0 +1,30 @@
+﻿{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width:500px;">
+    <h2>My Profile</h2>
+
+    <p><strong>Email:</strong> {{ current_user.email }} <span class="text-muted">(cannot be changed)</span></p>
+
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control") }}
+            {% for error in form.name.errors %}
+                <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.contact.label(class="form-label") }}
+            {{ form.contact(class="form-control") }}
+        </div>
+
+        {{ form.submit(class="btn btn-primary w-100") }}
+    </form>
+</div>
+{% endblock %}

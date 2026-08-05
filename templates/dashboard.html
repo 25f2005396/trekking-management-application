@@ -1,10 +1,33 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
     <h2>Welcome, {{ current_user.name }}</h2>
-    <p>Role: {{ current_user.role }}</p>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-center mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Available Treks</h5>
+                    <p class="display-6">{{ available_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">My Bookings</h5>
+                    <p class="display-6">{{ booked_count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="{{ url_for('browse_treks') }}" class="btn btn-primary me-2">Browse Treks</a>
+        <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary">My Profile</a>
+    </div>
 </div>
 {% endblock %}

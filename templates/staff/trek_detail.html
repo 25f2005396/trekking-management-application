@@ -1,0 +1,67 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ trek.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ trek.name }}</h2>
+    <a href="{{ url_for('staff_treks') }}" class="btn btn-sm btn-secondary mb-3">Back to My Treks</a>
+
+    <p>
+        <strong>Location:</strong> {{ trek.location }} |
+        <strong>Difficulty:</strong> {{ trek.difficulty }} |
+        <strong>Dates:</strong> {{ trek.start_date }} to {{ trek.end_date }}
+    </p>
+
+    <div class="row">
+        <div class="col-md-5">
+            <h4>Update Trek</h4>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.available_slots.label(class="form-label") }}
+                    {{ form.available_slots(class="form-control") }}
+                    <div class="form-text">Total slots: {{ trek.total_slots }}</div>
+                    {% for error in form.available_slots.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.status.label(class="form-label") }}
+                    {{ form.status(class="form-select") }}
+                </div>
+
+                {{ form.submit(class="btn btn-primary w-100") }}
+            </form>
+        </div>
+
+        <div class="col-md-7">
+            <h4>Registered Participants</h4>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Booking Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking, user in participants %}
+                    <tr>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ booking.booking_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ booking.status }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center">No bookings yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

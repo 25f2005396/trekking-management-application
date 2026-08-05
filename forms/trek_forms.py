@@ -55,3 +55,28 @@ class TrekForm(FlaskForm):
             return False
 
         return True
+
+
+class AssignStaffForm(FlaskForm):
+    staff_id = SelectField(
+        'Assign Staff',
+        coerce=int,
+        validators=[DataRequired()]
+    )
+
+    submit = SubmitField('Assign')
+
+
+class StaffTrekUpdateForm(FlaskForm):
+    available_slots = IntegerField(
+        'Available Slots',
+        validators=[DataRequired(), NumberRange(min=0, max=500)]
+    )
+
+    status = SelectField(
+        'Status',
+        choices=[('Open', 'Open'), ('Closed', 'Closed'), ('Completed', 'Completed')],
+        validators=[DataRequired()]
+    )
+
+    submit = SubmitField('Update Trek')

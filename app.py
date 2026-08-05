@@ -1,4 +1,4 @@
-﻿from flask import Flask, render_template, redirect, url_for, flash
+﻿from flask import Flask, render_template, redirect, url_for, flash, abort, request
 from flask_login import current_user, login_required
 
 from config import Config
@@ -6,7 +6,7 @@ from extensions import db, login_manager
 from models import User, Trek, Booking
 from routes import auth_bp
 from decorators import admin_required, staff_required
-from forms import ActionForm, TrekForm
+from forms import ActionForm, TrekForm, AssignStaffForm, StaffTrekUpdateForm, EditProfileForm
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -39,7 +39,60 @@ def dashboard():
         return redirect(url_for("admin_dashboard"))
     if current_user.role == "staff":
         return redirect(url_for("staff_dashboard"))
-    return render_template("dashboard.html")
+
+    booked_count = Booking.query.filter_by(user_id=current_user.id, status="Booked").count()
+    available_count = Trek.query.filter_by(status="Open").count()
+
+    return render_template("dashboard.html", booked_count=booked_count, available_count=available_count)
+
+
+@app.route("/treks")
+@login_required
+def browse_treks():
+    query = Trek.query.filter_by(status="Open")
+
+    search = request.args.get("search", "").strip()
+    difficulty = request.args.get("difficulty", "").strip()
+    location = request.args.get("location", "").strip()
+
+    if search:
+        query = query.filter(Trek.name.ilike(f"%{search}%"))
+    if difficulty:
+        query = query.filter_by(difficulty=difficulty)
+    if location:
+        query = query.filter(Trek.location.ilike(f"%{location}%"))
+
+    treks = query.all()
+
+    return render_template(
+        "user/treks.html",
+        treks=treks,
+        search=search,
+        difficulty=difficulty,
+        location=location
+    )
+
+
+@app.route("/treks/<int:trek_id>")
+@login_required
+def trek_detail(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    return render_template("user/trek_detail.html", trek=trek)
+
+
+@app.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    form = EditProfileForm(obj=current_user)
+
+    if form.validate_on_submit():
+        current_user.name = form.name.data
+        current_user.contact = form.contact.data
+        db.session.commit()
+        flash("Profile updated successfully.", "success")
+        return redirect(url_for("profile"))
+
+    return render_template("user/profile.html", form=form)
 
 
 @app.route("/admin")
@@ -80,7 +133,8 @@ def admin_staff():
 def admin_treks():
     treks = Trek.query.all()
     form = ActionForm()
-    return render_template("admin/treks.html", treks=treks, form=form)
+    staff_lookup = {s.id: s.name for s in User.query.filter_by(role="staff").all()}
+    return render_template("admin/treks.html", treks=treks, form=form, staff_lookup=staff_lookup)
 
 
 @app.route("/admin/treks/add", methods=["GET", "POST"])
@@ -166,6 +220,45 @@ def update_trek_status(trek_id, new_status):
     return redirect(url_for("admin_treks"))
 
 
+@app.route("/admin/treks/<int:trek_id>/assign", methods=["GET", "POST"])
+@login_required
+@admin_required
+def assign_staff(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    form = AssignStaffForm()
+
+    approved_staff = User.query.filter_by(role="staff", status="approved").all()
+    form.staff_id.choices = [(s.id, s.name) for s in approved_staff]
+
+    if not approved_staff:
+        flash("No approved staff available. Approve a staff account first.", "warning")
+
+    if form.validate_on_submit():
+        trek.assigned_staff_id = form.staff_id.data
+        db.session.commit()
+        staff_member = User.query.get(form.staff_id.data)
+        flash(f"{staff_member.name} assigned to '{trek.name}'.", "success")
+        return redirect(url_for("admin_treks"))
+
+    if trek.assigned_staff_id:
+        form.staff_id.data = trek.assigned_staff_id
+
+    return render_template("admin/assign_staff.html", form=form, trek=trek)
+
+
+@app.route("/admin/treks/<int:trek_id>/unassign", methods=["POST"])
+@login_required
+@admin_required
+def unassign_staff(trek_id):
+    form = ActionForm()
+    if form.validate_on_submit():
+        trek = Trek.query.get_or_404(trek_id)
+        trek.assigned_staff_id = None
+        db.session.commit()
+        flash(f"Staff unassigned from '{trek.name}'.", "info")
+    return redirect(url_for("admin_treks"))
+
+
 @app.route("/admin/bookings")
 @login_required
 @admin_required
@@ -238,7 +331,50 @@ def reactivate_user(user_id):
 @login_required
 @staff_required
 def staff_dashboard():
-    return render_template("staff/dashboard.html")
+    return redirect(url_for("staff_treks"))
+
+
+@app.route("/staff/treks")
+@login_required
+@staff_required
+def staff_treks():
+    treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
+    return render_template("staff/treks.html", treks=treks)
+
+
+@app.route("/staff/treks/<int:trek_id>", methods=["GET", "POST"])
+@login_required
+@staff_required
+def staff_trek_detail(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+
+    if trek.assigned_staff_id != current_user.id:
+        abort(403)
+
+    form = StaffTrekUpdateForm(obj=trek)
+
+    if form.validate_on_submit():
+        booked_count = trek.total_slots - trek.available_slots
+
+        if form.available_slots.data < booked_count:
+            flash(f"Available slots cannot be less than {booked_count} (already booked).", "danger")
+        elif form.available_slots.data > trek.total_slots:
+            flash(f"Available slots cannot exceed total slots ({trek.total_slots}).", "danger")
+        else:
+            trek.available_slots = form.available_slots.data
+            trek.status = form.status.data
+            db.session.commit()
+            flash(f"Trek '{trek.name}' updated.", "success")
+            return redirect(url_for("staff_trek_detail", trek_id=trek.id))
+
+    participants = (
+        db.session.query(Booking, User)
+        .join(User, Booking.user_id == User.id)
+        .filter(Booking.trek_id == trek.id)
+        .all()
+    )
+
+    return render_template("staff/trek_detail.html", trek=trek, form=form, participants=participants)
 
 
 if __name__ == "__main__":

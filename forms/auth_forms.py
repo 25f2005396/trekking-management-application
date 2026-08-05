@@ -62,3 +62,17 @@ class ActionForm(FlaskForm):
     """Blank form used only to carry a CSRF token for
     Approve / Blacklist / Reactivate POST buttons."""
     submit = SubmitField('Confirm')
+
+
+class EditProfileForm(FlaskForm):
+    name = StringField(
+        'Full Name',
+        validators=[DataRequired(), Length(min=3, max=120)]
+    )
+
+    contact = StringField(
+        'Contact Number',
+        validators=[Length(max=50)]
+    )
+
+    submit = SubmitField('Save Changes')

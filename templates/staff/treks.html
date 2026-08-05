@@ -1,0 +1,40 @@
+﻿{% extends "base.html" %}
+
+{% block title %}My Treks{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>My Assigned Treks</h2>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Slots</th>
+                <th>Dates</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trek in treks %}
+            <tr>
+                <td>{{ trek.name }}</td>
+                <td>{{ trek.location }}</td>
+                <td>{{ trek.difficulty }}</td>
+                <td>{{ trek.available_slots }} / {{ trek.total_slots }}</td>
+                <td>{{ trek.start_date }} to {{ trek.end_date }}</td>
+                <td><span class="badge bg-secondary">{{ trek.status }}</span></td>
+                <td>
+                    <a href="{{ url_for('staff_trek_detail', trek_id=trek.id) }}" class="btn btn-sm btn-primary">Manage</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center">No treks assigned to you yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

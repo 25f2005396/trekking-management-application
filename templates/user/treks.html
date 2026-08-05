@@ -1,0 +1,50 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Browse Treks{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Browse Treks</h2>
+
+    <form method="GET" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="search" class="form-control" placeholder="Search by name" value="{{ search }}">
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="location" class="form-control" placeholder="Location" value="{{ location }}">
+        </div>
+        <div class="col-md-3">
+            <select name="difficulty" class="form-select">
+                <option value="" {% if not difficulty %}selected{% endif %}>All Difficulties</option>
+                <option value="Easy" {% if difficulty == "Easy" %}selected{% endif %}>Easy</option>
+                <option value="Moderate" {% if difficulty == "Moderate" %}selected{% endif %}>Moderate</option>
+                <option value="Hard" {% if difficulty == "Hard" %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </form>
+
+    <div class="row">
+        {% for trek in treks %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ trek.name }}</h5>
+                    <p class="card-text">
+                        <strong>Location:</strong> {{ trek.location }}<br>
+                        <strong>Difficulty:</strong> {{ trek.difficulty }}<br>
+                        <strong>Duration:</strong> {{ trek.duration }} days<br>
+                        <strong>Slots:</strong> {{ trek.available_slots }} / {{ trek.total_slots }}
+                    </p>
+                    <a href="{{ url_for('trek_detail', trek_id=trek.id) }}" class="btn btn-sm btn-primary">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">No open treks match your search.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

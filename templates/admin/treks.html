@@ -18,6 +18,7 @@
                 <th>Slots</th>
                 <th>Dates</th>
                 <th>Status</th>
+                <th>Assigned Staff</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -32,6 +33,13 @@
                 <td>{{ trek.start_date }} to {{ trek.end_date }}</td>
                 <td>
                     <span class="badge bg-secondary">{{ trek.status }}</span>
+                </td>
+                <td>
+                    {% if trek.assigned_staff_id %}
+                        {{ staff_lookup.get(trek.assigned_staff_id, "Unknown") }}
+                    {% else %}
+                        <span class="text-muted">Unassigned</span>
+                    {% endif %}
                 </td>
                 <td>
                     <a href="{{ url_for('edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary mb-1">Edit</a>
@@ -51,6 +59,30 @@
                             {{ form.hidden_tag() }}
                             <button type="submit" class="btn btn-sm btn-warning mb-1">Close</button>
                         </form>
+                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Completed') }}" class="d-inline">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-info mb-1">Mark Completed</button>
+                        </form>
+                    {% elif trek.status == "Closed" %}
+                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}" class="d-inline">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-success mb-1">Reopen</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Completed') }}" class="d-inline">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-info mb-1">Mark Completed</button>
+                        </form>
+                    {% endif %}
+
+                    <a href="{{ url_for('assign_staff', trek_id=trek.id) }}" class="btn btn-sm btn-outline-secondary mb-1">
+                        {% if trek.assigned_staff_id %}Reassign{% else %}Assign{% endif %} Staff
+                    </a>
+
+                    {% if trek.assigned_staff_id %}
+                        <form method="POST" action="{{ url_for('unassign_staff', trek_id=trek.id) }}" class="d-inline">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-secondary mb-1">Unassign</button>
+                        </form>
                     {% endif %}
 
                     <form method="POST" action="{{ url_for('delete_trek', trek_id=trek.id) }}" class="d-inline" onsubmit="return confirm('Delete this trek?');">
@@ -60,7 +92,7 @@
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="8" class="text-center">No treks found.</td></tr>
+            <tr><td colspan="9" class="text-center">No treks found.</td></tr>
             {% endfor %}
         </tbody>
     </table>

@@ -1,0 +1,28 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ trek.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width:700px;">
+    <h2>{{ trek.name }}</h2>
+    <a href="{{ url_for('browse_treks') }}" class="btn btn-sm btn-secondary mb-3">Back to Treks</a>
+
+    <table class="table table-bordered">
+        <tr><th>Location</th><td>{{ trek.location }}</td></tr>
+        <tr><th>Difficulty</th><td>{{ trek.difficulty }}</td></tr>
+        <tr><th>Duration</th><td>{{ trek.duration }} days</td></tr>
+        <tr><th>Dates</th><td>{{ trek.start_date }} to {{ trek.end_date }}</td></tr>
+        <tr><th>Available Slots</th><td>{{ trek.available_slots }} / {{ trek.total_slots }}</td></tr>
+        <tr><th>Status</th><td><span class="badge bg-secondary">{{ trek.status }}</span></td></tr>
+        <tr><th>Description</th><td>{{ trek.description or "No description provided." }}</td></tr>
+    </table>
+
+    {% if trek.status == "Open" and trek.available_slots > 0 %}
+        <button class="btn btn-primary" disabled>Book Trek (coming soon)</button>
+    {% elif trek.available_slots == 0 %}
+        <span class="badge bg-danger">Fully Booked</span>
+    {% else %}
+        <span class="badge bg-secondary">Not currently open for booking</span>
+    {% endif %}
+</div>
+{% endblock %}
