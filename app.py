@@ -39,7 +39,16 @@ app.register_blueprint(auth_bp)
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    home_stats = {
+        "total_treks": Trek.query.count(),
+        "total_bookings": Booking.query.filter_by(status="Booked").count(),
+        "total_staff": User.query.filter_by(role="staff", status="approved").count(),
+        "total_users": User.query.filter_by(role="user").count(),
+    }
+
+    featured_treks = Trek.query.filter_by(status="Open").limit(3).all()
+
+    return render_template("index.html", home_stats=home_stats, featured_treks=featured_treks)
 
 
 @app.route("/dashboard")

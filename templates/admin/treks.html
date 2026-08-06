@@ -8,7 +8,8 @@
     <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary mb-3">Back to Dashboard</a>
     <a href="{{ url_for('add_trek') }}" class="btn btn-sm btn-primary mb-3">+ Add Trek</a>
 
-    <div class="table-responsive"><table class="table table-bordered table-striped table-hover align-middle">
+    <div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover align-middle">
         <thead>
             <tr>
                 <th>ID</th>
@@ -72,6 +73,11 @@
                             {{ form.hidden_tag() }}
                             <button type="submit" class="btn btn-sm btn-info mb-1">Mark Completed</button>
                         </form>
+                    {% elif trek.status == "Completed" %}
+                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}" class="d-inline">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-success mb-1">Reopen</button>
+                        </form>
                     {% endif %}
 
                     <a href="{{ url_for('assign_staff', trek_id=trek.id) }}" class="btn btn-sm btn-outline-secondary mb-1">
@@ -96,7 +102,6 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
 </div>
 {% endblock %}
-
-
