@@ -1,15 +1,134 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Home{% endblock %}
 
 {% block content %}
-<div class="text-center mt-5">
-    <h1>Welcome to Trekking Management</h1>
-    <p class="text-muted">Plan, manage and book treks in one place.</p>
 
-    {% if not current_user.is_authenticated %}
-    <a href="{{ url_for('auth.login') }}" class="btn btn-primary me-2">Login</a>
-    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">Register</a>
-    {% endif %}
+<div class="hero">
+    <div class="hero-overlay"></div>
+    <svg class="hero-mountains" viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,120 L150,40 L300,90 L450,20 L600,80 L750,10 L900,70 L1050,30 L1200,90 L1200,120 Z" fill="#ffffff"></path>
+    </svg>
+    <div class="hero-content">
+        <h1>Discover Your Next Adventure</h1>
+        <p class="lead">Book, manage and explore amazing trekking experiences.</p>
+
+        {% if current_user.is_authenticated and current_user.role == "user" %}
+            <a href="{{ url_for('browse_treks') }}" class="btn btn-light"><i class="bi bi-search"></i> Browse Treks</a>
+        {% elif not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light me-2"><i class="bi bi-search"></i> Browse Treks</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light"><i class="bi bi-person-plus"></i> Register</a>
+        {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-light"><i class="bi bi-speedometer2"></i> Go to Dashboard</a>
+        {% endif %}
+    </div>
 </div>
+
+<div class="container mt-5">
+    <div class="text-center">
+        <h2 class="section-title">Why Trek With Us</h2>
+        <p class="section-subtitle">Everything you need for a smooth trekking experience</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 text-center mb-4">
+            <div class="feature-icon"><i class="bi bi-signpost-split"></i></div>
+            <h5>Adventure Treks</h5>
+            <p class="text-muted small">Curated treks across every difficulty level, from gentle trails to serious summits.</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+            <h5>Safe Booking</h5>
+            <p class="text-muted small">Transparent slot tracking so you always know exactly what you're booking.</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="feature-icon"><i class="bi bi-people"></i></div>
+            <h5>Experienced Guides</h5>
+            <p class="text-muted small">Every trek is coordinated by an approved, dedicated staff guide.</p>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row text-center">
+        <div class="col-6 col-md-3 mb-4">
+            <div class="card stat-card py-3">
+                <i class="bi bi-signpost-split-fill stat-icon text-primary mb-2"></i>
+                <p class="stat-value mb-0">50+</p>
+                <p class="text-muted small mb-0">Treks</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-4">
+            <div class="card stat-card py-3" style="border-left-color:#20c997;">
+                <i class="bi bi-bookmark-check-fill stat-icon mb-2" style="color:#20c997;"></i>
+                <p class="stat-value mb-0">1,200+</p>
+                <p class="text-muted small mb-0">Bookings</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-4">
+            <div class="card stat-card py-3" style="border-left-color:#fd7e14;">
+                <i class="bi bi-person-badge-fill stat-icon mb-2" style="color:#fd7e14;"></i>
+                <p class="stat-value mb-0">30+</p>
+                <p class="text-muted small mb-0">Guides</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-4">
+            <div class="card stat-card py-3" style="border-left-color:#6f42c1;">
+                <i class="bi bi-people-fill stat-icon mb-2" style="color:#6f42c1;"></i>
+                <p class="stat-value mb-0">5,000+</p>
+                <p class="text-muted small mb-0">Users</p>
+            </div>
+        </div>
+    </div>
+    <p class="text-center text-muted small">* Illustrative figures</p>
+</div>
+
+<div class="container mt-4 mb-5">
+    <div class="text-center">
+        <h2 class="section-title">Popular Treks</h2>
+        <p class="section-subtitle">A taste of what's waiting for you</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="trek-card-image"><i class="bi bi-snow2"></i></div>
+                <div class="card-body">
+                    <h5 class="card-title">Everest Base Camp</h5>
+                    <span class="badge badge-hard">Hard</span>
+                    <span class="badge bg-secondary">Nepal</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="trek-card-image"><i class="bi bi-tree"></i></div>
+                <div class="card-body">
+                    <h5 class="card-title">Annapurna Circuit</h5>
+                    <span class="badge badge-moderate">Moderate</span>
+                    <span class="badge bg-secondary">Nepal</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="trek-card-image"><i class="bi bi-flower1"></i></div>
+                <div class="card-body">
+                    <h5 class="card-title">Valley of Flowers</h5>
+                    <span class="badge badge-easy">Easy</span>
+                    <span class="badge bg-secondary">India</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-2">
+        {% if current_user.is_authenticated and current_user.role == "user" %}
+            <a href="{{ url_for('browse_treks') }}" class="btn btn-primary">See All Treks</a>
+        {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign Up to Explore Treks</a>
+        {% endif %}
+    </div>
+</div>
+
 {% endblock %}

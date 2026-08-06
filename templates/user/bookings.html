@@ -6,7 +6,7 @@
 <div class="container mt-4">
     <h2>My Bookings</h2>
 
-    <table class="table table-bordered">
+    <div class="table-responsive"><table class="table table-bordered table-striped table-hover align-middle">
         <thead>
             <tr>
                 <th>Trek</th>
@@ -24,11 +24,11 @@
                 <td>{{ booking.booking_date.strftime('%Y-%m-%d') }}</td>
                 <td>
                     {% if booking.status == "Booked" %}
-                        <span class="badge bg-success">Booked</span>
+                        <span class="badge badge-booked"><i class="bi bi-check-circle"></i> Booked</span>
                     {% elif booking.status == "Cancelled" %}
-                        <span class="badge bg-secondary">Cancelled</span>
+                        <span class="badge badge-cancelled"><i class="bi bi-x-circle"></i> Cancelled</span>
                     {% elif booking.status == "Completed" %}
-                        <span class="badge bg-primary">Completed</span>
+                        <span class="badge badge-completed"><i class="bi bi-flag"></i> Completed</span>
                     {% else %}
                         {{ booking.status }}
                     {% endif %}
@@ -37,15 +37,16 @@
                     {% if booking.status == "Booked" %}
                         <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.id) }}" onsubmit="return confirm('Cancel this booking?');">
                             {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-x-circle"></i> Cancel</button>
                         </form>
                     {% endif %}
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="5" class="text-center">You haven't booked any treks yet.</td></tr>
+            <tr><td colspan="5" class="text-center py-4"><i class="bi bi-bookmark-star" style="font-size:2.5rem;color:#ccc;"></i><p class="text-muted mt-2 mb-0">You haven't booked any treks yet. <a href="{{ url_for('browse_treks') }}">Browse treks</a>.</p></td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 {% endblock %}
+

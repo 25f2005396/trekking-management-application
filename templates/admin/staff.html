@@ -7,7 +7,7 @@
     <h2>Staff</h2>
     <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary mb-3">Back to Dashboard</a>
 
-    <table class="table table-bordered">
+    <div class="table-responsive"><table class="table table-bordered table-striped table-hover align-middle">
         <thead>
             <tr>
                 <th>ID</th>
@@ -52,9 +52,11 @@
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="6" class="text-center">No staff found.</td></tr>
+            <tr><td colspan="6" class="text-center py-4"><i class="bi bi-person-badge" style="font-size:2.5rem;color:#ccc;"></i><p class="text-muted mt-2 mb-0">No staff found.</p></td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 {% endblock %}
+
+

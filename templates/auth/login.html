@@ -1,33 +1,60 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Login{% endblock %}
 
 {% block content %}
 
-<div class="container mt-5" style="max-width:500px;">
+<div class="container-fluid auth-wrapper">
+    <div class="row justify-content-center align-items-stretch w-100" style="max-width: 900px;">
 
-    <h2 class="text-center mb-4">
-        Login
-    </h2>
-
-    <form method="POST">
-
-        {{ form.hidden_tag() }}
-
-        <div class="mb-3">
-            {{ form.email.label(class="form-label") }}
-            {{ form.email(class="form-control") }}
+        <div class="col-md-5 d-none d-md-flex">
+            <div class="auth-illustration w-100">
+                <div>
+                    <i class="bi bi-mountain"></i>
+                    <h4>Welcome Back, Trekker</h4>
+                    <p class="small mb-0">Log in to continue your journey.</p>
+                </div>
+            </div>
         </div>
 
-        <div class="mb-3">
-            {{ form.password.label(class="form-label") }}
-            {{ form.password(class="form-control") }}
+        <div class="col-md-7 d-flex align-items-center justify-content-center">
+            <div class="auth-card">
+                <div class="text-center mb-3">
+                    <i class="bi bi-box-arrow-in-right auth-icon"></i>
+                    <h2 class="mt-2">Login</h2>
+                </div>
+
+                <form method="POST">
+
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        <div class="input-icon-group">
+                            <i class="bi bi-envelope"></i>
+                            {{ form.email(class="form-control") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        <div class="input-icon-group">
+                            <i class="bi bi-lock"></i>
+                            {{ form.password(class="form-control") }}
+                        </div>
+                    </div>
+
+                    {{ form.submit(class="btn btn-success w-100") }}
+
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    <small class="text-muted">Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a></small>
+                </p>
+            </div>
         </div>
 
-        {{ form.submit(class="btn btn-success w-100") }}
-
-    </form>
-
+    </div>
 </div>
 
 {% endblock %}

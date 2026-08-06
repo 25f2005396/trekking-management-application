@@ -3,28 +3,42 @@
 {% block title %}My Profile{% endblock %}
 
 {% block content %}
-<div class="container mt-4" style="max-width:500px;">
-    <h2>My Profile</h2>
-
-    <p><strong>Email:</strong> {{ current_user.email }} <span class="text-muted">(cannot be changed)</span></p>
-
-    <form method="POST">
-        {{ form.hidden_tag() }}
-
-        <div class="mb-3">
-            {{ form.name.label(class="form-label") }}
-            {{ form.name(class="form-control") }}
-            {% for error in form.name.errors %}
-                <div class="text-danger small">{{ error }}</div>
-            {% endfor %}
+<div class="container mt-4 d-flex justify-content-center">
+    <div class="auth-card" style="max-width:500px;">
+        <div class="text-center mb-3">
+            <i class="bi bi-person-circle auth-icon"></i>
+            <h2 class="mt-2">My Profile</h2>
         </div>
 
-        <div class="mb-3">
-            {{ form.contact.label(class="form-label") }}
-            {{ form.contact(class="form-control") }}
-        </div>
+        <p class="text-center text-muted small"><i class="bi bi-envelope"></i> {{ current_user.email }} (cannot be changed)</p>
 
-        {{ form.submit(class="btn btn-primary w-100") }}
-    </form>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                {{ form.name.label(class="form-label") }}
+                <div class="input-icon-group">
+                    <i class="bi bi-person"></i>
+                    {{ form.name(class="form-control") }}
+                </div>
+                {% for error in form.name.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                {{ form.contact.label(class="form-label") }}
+                <div class="input-icon-group">
+                    <i class="bi bi-telephone"></i>
+                    {{ form.contact(class="form-control") }}
+                </div>
+                {% for error in form.contact.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary w-100") }}
+        </form>
+    </div>
 </div>
 {% endblock %}

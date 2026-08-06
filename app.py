@@ -27,13 +27,6 @@ with app.app_context():
 
 @app.before_request
 def enforce_account_status():
-    """
-    Blacklisting/pending-approval is normally checked only at login. If an
-    admin blacklists someone who is already logged in, that session would
-    otherwise stay valid until they log out on their own. This check runs
-    before every request and force-logs-out anyone whose account status
-    has changed to blacklisted since they logged in.
-    """
     if current_user.is_authenticated:
         if current_user.status == "blacklisted":
             logout_user()
@@ -60,7 +53,20 @@ def dashboard():
     booked_count = Booking.query.filter_by(user_id=current_user.id, status="Booked").count()
     available_count = Trek.query.filter_by(status="Open").count()
 
-    return render_template("dashboard.html", booked_count=booked_count, available_count=available_count)
+    next_booking = (
+        db.session.query(Booking, Trek)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .filter(Booking.user_id == current_user.id, Booking.status == "Booked")
+        .order_by(Trek.start_date.asc())
+        .first()
+    )
+
+    return render_template(
+        "dashboard.html",
+        booked_count=booked_count,
+        available_count=available_count,
+        next_booking=next_booking
+    )
 
 
 @app.route("/treks")
@@ -216,7 +222,17 @@ def admin_dashboard():
         "total_bookings": Booking.query.count(),
         "pending_staff": User.query.filter_by(role="staff", status="pending").count(),
     }
-    return render_template("admin/dashboard.html", stats=stats)
+
+    recent_bookings = (
+        db.session.query(Booking, User, Trek)
+        .join(User, Booking.user_id == User.id)
+        .join(Trek, Booking.trek_id == Trek.id)
+        .order_by(Booking.booking_date.desc())
+        .limit(5)
+        .all()
+    )
+
+    return render_template("admin/dashboard.html", stats=stats, recent_bookings=recent_bookings)
 
 
 @app.route("/admin/users")
@@ -467,7 +483,12 @@ def staff_dashboard():
 @staff_required
 def staff_treks():
     treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
-    return render_template("staff/treks.html", treks=treks)
+
+    participant_counts = {}
+    for trek in treks:
+        participant_counts[trek.id] = Booking.query.filter_by(trek_id=trek.id, status="Booked").count()
+
+    return render_template("staff/treks.html", treks=treks, participant_counts=participant_counts)
 
 
 @app.route("/staff/treks/<int:trek_id>", methods=["GET", "POST"])

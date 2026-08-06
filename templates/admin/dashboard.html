@@ -5,48 +5,114 @@
 {% block content %}
 <div class="container mt-4">
     <h2>Admin Dashboard</h2>
-    <p>Welcome, {{ current_user.name }}.</p>
+    <p class="text-muted">Welcome, {{ current_user.name }}.</p>
+
+    {% if stats.pending_staff > 0 %}
+    <div class="alert alert-warning d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ stats.pending_staff }} staff account(s) awaiting approval.
+        <a href="{{ url_for('admin_staff') }}" class="ms-2 alert-link">Review now</a>
+    </div>
+    {% endif %}
 
     <div class="row mt-4">
         <div class="col-md-3">
-            <div class="card text-center mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Users</h5>
-                    <p class="display-6">{{ stats.total_users }}</p>
+            <div class="card stat-card mb-3">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Users</h6>
+                        <p class="stat-value mb-0">{{ stats.total_users }}</p>
+                    </div>
+                    <i class="bi bi-people-fill stat-icon text-primary"></i>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Staff</h5>
-                    <p class="display-6">{{ stats.total_staff }}</p>
+            <div class="card stat-card mb-3" style="border-left-color:#20c997;">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Staff</h6>
+                        <p class="stat-value mb-0">{{ stats.total_staff }}</p>
+                    </div>
+                    <i class="bi bi-person-badge-fill stat-icon" style="color:#20c997;"></i>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Treks</h5>
-                    <p class="display-6">{{ stats.total_treks }}</p>
+            <div class="card stat-card mb-3" style="border-left-color:#fd7e14;">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Treks</h6>
+                        <p class="stat-value mb-0">{{ stats.total_treks }}</p>
+                    </div>
+                    <i class="bi bi-signpost-split-fill stat-icon" style="color:#fd7e14;"></i>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Bookings</h5>
-                    <p class="display-6">{{ stats.total_bookings }}</p>
+            <div class="card stat-card mb-3" style="border-left-color:#6f42c1;">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Bookings</h6>
+                        <p class="stat-value mb-0">{{ stats.total_bookings }}</p>
+                    </div>
+                    <i class="bi bi-bookmark-check-fill stat-icon" style="color:#6f42c1;"></i>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="mt-3">
-        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary me-2">View Users</a>
-        <a href="{{ url_for('admin_staff') }}" class="btn btn-outline-primary me-2">View Staff</a>
-        <a href="{{ url_for('admin_treks') }}" class="btn btn-outline-primary me-2">View Treks</a>
-        <a href="{{ url_for('admin_bookings') }}" class="btn btn-outline-primary">View Bookings</a>
+    <div class="mb-4">
+        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary me-2"><i class="bi bi-people"></i> Users</a>
+        <a href="{{ url_for('admin_staff') }}" class="btn btn-outline-primary me-2"><i class="bi bi-person-badge"></i> Staff</a>
+        <a href="{{ url_for('admin_treks') }}" class="btn btn-outline-primary me-2"><i class="bi bi-signpost-split"></i> Treks</a>
+        <a href="{{ url_for('admin_bookings') }}" class="btn btn-outline-primary"><i class="bi bi-bookmark-check"></i> Bookings</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title mb-3"><i class="bi bi-clock-history"></i> Recent Bookings</h5>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Trek</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking, user, trek in recent_bookings %}
+                        <tr>
+                            <td>{{ user.name }}</td>
+                            <td>{{ trek.name }}</td>
+                            <td>{{ booking.booking_date.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                {% if booking.status == "Booked" %}
+                                    <span class="badge badge-booked">Booked</span>
+                                {% elif booking.status == "Cancelled" %}
+                                    <span class="badge badge-cancelled">Cancelled</span>
+                                {% elif booking.status == "Completed" %}
+                                    <span class="badge badge-completed">Completed</span>
+                                {% else %}
+                                    {{ booking.status }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4">
+                                <i class="bi bi-inbox" style="font-size:2.5rem;color:#ccc;"></i>
+                                <p class="text-muted mt-2 mb-0">No bookings yet.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
