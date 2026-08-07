@@ -53,7 +53,16 @@
                             <a class="nav-link {% if request.path == url_for('dashboard') %}active{% endif %}" href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
                         </li>
                         <li class="nav-item ms-lg-2">
-                            <span class="nav-link user-badge"><i class="bi bi-person-circle"></i> {{ current_user.name }}</span>
+                            <span class="nav-link user-badge">
+                                <i class="bi bi-person-circle"></i> {{ current_user.name }}
+                                {% if current_user.role == "admin" %}
+                                    <span class="badge bg-danger ms-1">Admin</span>
+                                {% elif current_user.role == "staff" %}
+                                    <span class="badge bg-warning text-dark ms-1">Staff</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark ms-1">User</span>
+                                {% endif %}
+                            </span>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>

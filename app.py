@@ -21,8 +21,31 @@ def load_user(user_id):
     return User.query.get(int(user_id))
 
 
+def seed_default_admin():
+    """
+    The assignment requires an admin to pre-exist in the database with no
+    admin self-registration path. This creates one automatically on first
+    run if no admin account exists yet, so the app is fully self-contained
+    for a fresh clone/setup - no manual DB step needed.
+    """
+    admin_exists = User.query.filter_by(role="admin").first()
+    if not admin_exists:
+        default_admin = User(
+            name="Administrator",
+            email="admin@trekking.com",
+            contact="9999999999",
+            role="admin",
+            status="approved"
+        )
+        default_admin.set_password("Admin@123")
+        db.session.add(default_admin)
+        db.session.commit()
+        print("Default admin account created: admin@trekking.com / Admin@123")
+
+
 with app.app_context():
     db.create_all()
+    seed_default_admin()
 
 
 @app.before_request

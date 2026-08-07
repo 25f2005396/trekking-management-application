@@ -4,104 +4,331 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Treks</h2>
-    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary mb-3">Back to Dashboard</a>
-    <a href="{{ url_for('add_trek') }}" class="btn btn-sm btn-primary mb-3">+ Add Trek</a>
 
-    <div class="table-responsive">
-    <table class="table table-bordered table-striped table-hover align-middle">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Location</th>
-                <th>Difficulty</th>
-                <th>Slots</th>
-                <th>Dates</th>
-                <th>Status</th>
-                <th>Assigned Staff</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for trek in treks %}
-            <tr>
-                <td>{{ trek.id }}</td>
-                <td>{{ trek.name }}</td>
-                <td>{{ trek.location }}</td>
-                <td>{{ trek.difficulty }}</td>
-                <td>{{ trek.available_slots }} / {{ trek.total_slots }}</td>
-                <td>{{ trek.start_date }} to {{ trek.end_date }}</td>
-                <td>
-                    <span class="badge bg-secondary">{{ trek.status }}</span>
-                </td>
-                <td>
-                    {% if trek.assigned_staff_id %}
-                        {{ staff_lookup.get(trek.assigned_staff_id, "Unknown") }}
-                    {% else %}
-                        <span class="text-muted">Unassigned</span>
-                    {% endif %}
-                </td>
-                <td>
-                    <a href="{{ url_for('edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary mb-1">Edit</a>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-                    {% if trek.status == "Pending" %}
-                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Approved') }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-success mb-1">Approve</button>
-                        </form>
-                    {% elif trek.status == "Approved" %}
-                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-success mb-1">Open</button>
-                        </form>
-                    {% elif trek.status == "Open" %}
-                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Closed') }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-warning mb-1">Close</button>
-                        </form>
-                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Completed') }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-info mb-1">Mark Completed</button>
-                        </form>
-                    {% elif trek.status == "Closed" %}
-                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-success mb-1">Reopen</button>
-                        </form>
-                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Completed') }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-info mb-1">Mark Completed</button>
-                        </form>
-                    {% elif trek.status == "Completed" %}
-                        <form method="POST" action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-success mb-1">Reopen</button>
-                        </form>
-                    {% endif %}
+        <div>
+            <h2 class="fw-bold mb-1">Manage Treks</h2>
+            <p class="text-muted mb-0">
+                Create, assign and manage all trekking activities.
+            </p>
+        </div>
 
-                    <a href="{{ url_for('assign_staff', trek_id=trek.id) }}" class="btn btn-sm btn-outline-secondary mb-1">
-                        {% if trek.assigned_staff_id %}Reassign{% else %}Assign{% endif %} Staff
-                    </a>
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
 
-                    {% if trek.assigned_staff_id %}
-                        <form method="POST" action="{{ url_for('unassign_staff', trek_id=trek.id) }}" class="d-inline">
-                            {{ form.hidden_tag() }}
-                            <button type="submit" class="btn btn-sm btn-secondary mb-1">Unassign</button>
-                        </form>
-                    {% endif %}
+            <a href="{{ url_for('add_trek') }}"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Trek
+            </a>
+        </div>
 
-                    <form method="POST" action="{{ url_for('delete_trek', trek_id=trek.id) }}" class="d-inline" onsubmit="return confirm('Delete this trek?');">
-                        {{ form.hidden_tag() }}
-                        <button type="submit" class="btn btn-sm btn-danger mb-1">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr><td colspan="9" class="text-center py-4"><i class="bi bi-signpost-split" style="font-size:2.5rem;color:#ccc;"></i><p class="text-muted mt-2 mb-0">No treks found. <a href="{{ url_for('add_trek') }}">Add one now</a>.</p></td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
     </div>
+
+    <!-- Summary -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+
+            <div>
+                <h6 class="text-muted mb-1">Total Treks</h6>
+                <h2 class="fw-bold mb-0">{{ treks|length }}</h2>
+            </div>
+
+            <i class="bi bi-signpost-split-fill text-warning"
+               style="font-size:3rem;"></i>
+
+        </div>
+    </div>
+
+    <!-- Trek Table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="bi bi-map me-2"></i>
+                Trek List
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>Difficulty</th>
+                            <th>Slots</th>
+                            <th>Dates</th>
+                            <th>Status</th>
+                            <th>Assigned Staff</th>
+                            <th width="320">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for trek in treks %}
+
+                    <tr>
+
+                        <td>{{ trek.id }}</td>
+
+                        <td class="fw-semibold">
+                            {{ trek.name }}
+                        </td>
+
+                        <td>{{ trek.location }}</td>
+
+                        <td>
+
+                            {% if trek.difficulty=="Easy" %}
+                                <span class="badge bg-success">Easy</span>
+
+                            {% elif trek.difficulty=="Moderate" %}
+                                <span class="badge bg-warning text-dark">Moderate</span>
+
+                            {% else %}
+                                <span class="badge bg-danger">Hard</span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ trek.available_slots }} /
+                            {{ trek.total_slots }}
+                        </td>
+
+                        <td>
+                            {{ trek.start_date }}<br>
+                            <small class="text-muted">
+                                to {{ trek.end_date }}
+                            </small>
+                        </td>
+
+                        <td>
+
+                            {% if trek.status=="Open" %}
+                                <span class="badge bg-success">Open</span>
+
+                            {% elif trek.status=="Approved" %}
+                                <span class="badge bg-primary">Approved</span>
+
+                            {% elif trek.status=="Pending" %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+
+                            {% elif trek.status=="Closed" %}
+                                <span class="badge bg-secondary">Closed</span>
+
+                            {% else %}
+                                <span class="badge bg-dark">Completed</span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if trek.assigned_staff_id %}
+                                {{ staff_lookup.get(trek.assigned_staff_id,"Unknown") }}
+                            {% else %}
+                                <span class="text-muted">Unassigned</span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex flex-wrap gap-1">
+
+                                <a href="{{ url_for('edit_trek', trek_id=trek.id) }}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Edit
+                                </a>
+
+                                {% if trek.status == "Pending" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Approved') }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-success btn-sm">
+                                        Approve
+                                    </button>
+
+                                </form>
+
+                                {% elif trek.status=="Approved" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-success btn-sm">
+                                        Open
+                                    </button>
+
+                                </form>
+
+                                {% elif trek.status=="Open" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Closed') }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-warning btn-sm">
+                                        Close
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Completed') }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-info btn-sm">
+                                        Complete
+                                    </button>
+
+                                </form>
+
+                                {% elif trek.status=="Closed" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-success btn-sm">
+                                        Reopen
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Completed') }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-info btn-sm">
+                                        Complete
+                                    </button>
+
+                                </form>
+
+                                {% elif trek.status=="Completed" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('update_trek_status', trek_id=trek.id, new_status='Open') }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-success btn-sm">
+                                        Reopen
+                                    </button>
+
+                                </form>
+
+                                {% endif %}
+
+                                <a href="{{ url_for('assign_staff', trek_id=trek.id) }}"
+                                   class="btn btn-outline-secondary btn-sm">
+
+                                    {% if trek.assigned_staff_id %}
+                                        Reassign
+                                    {% else %}
+                                        Assign
+                                    {% endif %}
+
+                                </a>
+
+                                {% if trek.assigned_staff_id %}
+
+                                <form method="POST"
+                                      action="{{ url_for('unassign_staff', trek_id=trek.id) }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-secondary btn-sm">
+                                        Unassign
+                                    </button>
+
+                                </form>
+
+                                {% endif %}
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_trek', trek_id=trek.id) }}"
+                                      onsubmit="return confirm('Delete this trek?');">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <button class="btn btn-danger btn-sm">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            <div class="text-center py-5">
+
+                                <i class="bi bi-signpost display-3 text-secondary"></i>
+
+                                <h5 class="mt-3">
+                                    No Treks Available
+                                </h5>
+
+                                <p class="text-muted">
+                                    Create your first trek to get started.
+                                </p>
+
+                                <a href="{{ url_for('add_trek') }}"
+                                   class="btn btn-primary mt-2">
+
+                                    <i class="bi bi-plus-circle"></i>
+                                    Add Trek
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 {% endblock %}
