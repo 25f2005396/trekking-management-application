@@ -1,4 +1,5 @@
-﻿from flask import Flask, render_template, redirect, url_for, flash, abort, request
+﻿import os
+from flask import Flask, render_template, redirect, url_for, flash, abort, request
 from flask_login import current_user, login_required, logout_user
 
 from config import Config
@@ -44,6 +45,7 @@ def seed_default_admin():
 
 
 with app.app_context():
+    os.makedirs(app.instance_path, exist_ok=True)
     db.create_all()
     seed_default_admin()
 
